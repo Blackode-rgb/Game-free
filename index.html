@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haunted House</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #030308;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  overflow: hidden;
+}
+
+#game {
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 75% 15%, #aaa 0 1px, transparent 2px),
+    radial-gradient(circle at 20% 25%, #aaa 0 1px, transparent 2px),
+    linear-gradient(#080819, #171323 65%, #050505);
+}
+
+.moon {
+  position: absolute;
+  top: 45px;
+  right: 45px;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: #ddd;
+  box-shadow: 0 0 35px #aaa;
+}
+
+.house {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 190px;
+  background: #171313;
+  border: 3px solid #080606;
+}
+
+.roof {
+  position: absolute;
+  top: -95px;
+  left: -25px;
+  width: 280px;
+  height: 110px;
+  background: #090707;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.window {
+  position: absolute;
+  top: 35px;
+  width: 42px;
+  height: 55px;
+  background: #b52b16;
+  box-shadow: 0 0 25px #f20;
+  border: 4px solid #080606;
+}
+
+.window.left {
+  left: 25px;
+}
+
+.window.right {
+  right: 25px;
+}
+
+.door {
+  position: absolute;
+  bottom: 0;
+  left: 90px;
+  width: 60px;
+  height: 110px;
+  background: #28140d;
+  border: 3px solid #050303;
+}
+
+.door::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: gold;
+}
+
+.ground {
+  position: absolute;
+  bottom: 0;
+  height: 110px;
+  width: 100%;
+  background: #080807;
+}
+
+.path {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 120px;
+  background: #292421;
+  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+}
+
+.tree {
+  position: absolute;
+  bottom: 100px;
+  width: 70px;
+  height: 190px;
+  background: #050505;
+  clip-path: polygon(
+    50% 0, 100% 45%, 75% 45%,
+    100% 75%, 65% 75%, 65% 100%,
+    35% 100%, 35% 75%, 0 75%,
+    25% 45%, 0 45%
+  );
+}
+
+.tree.one {
+  left: 5%;
+}
+
+.tree.two {
+  right: 5%;
+}
+
+#timer {
+  display: none;
+  position: absolute;
+  top: 40%;
+  left: 0;
+  width: 100%;
+  color: red;
+  font-size: 85px;
+  font-weight: bold;
+  text-shadow: 0 0 20px red;
+  z-index: 5;
+}
+
+button {
+  background: #210d0d;
+  color: white;
+  border: 2px solid #a22;
+  border-radius: 8px;
+  padding: 12px 17px;
+  margin: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:active {
+  background: #9b1111;
+}
+
+#menu {
+  position: absolute;
+  z-index: 10;
+  top: 42%;
+  width: 100%;
+}
+
+#controls {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  bottom: 15px;
+  width: 100%;
+}
+
+#status {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 100%;
+  color: #ddd;
+  z-index: 10;
+}
+
+#jumpscare {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: black;
+  align-items: center;
+  justify-content: center;
+}
+
+.face {
+  width: 220px;
+  height: 260px;
+  border-radius: 48% 48% 42% 42%;
+  background: #aaa;
+  box-shadow: 0 0 50px red;
+  position: relative;
+}
+
+.eye {
+  position: absolute;
+  top: 75px;
+  width: 48px;
+  height: 55px;
+  background: red;
+  border-radius: 50%;
+  box-shadow: 0 0 20px red;
+}
+
+.eye.left {
+  left: 35px;
+}
+
+.eye.right {
+  right: 35px;
+}
+
+.mouth {
+  position: absolute;
+  bottom: 35px;
+  left: 65px;
+  width: 90px;
+  height: 65px;
+  background: #160000;
+  border-radius: 50%;
+}
+
+#gameover {
+  display: none;
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  background: black;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+#gameover h1 {
+  color: red;
+  font-size: 42px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+  <div class="moon"></div>
+  <div class="tree one"></div>
+  <div class="tree two"></div>
+  <div class="ground"></div>
+  <div class="path"></div>
+
+  <div class="house">
+    <div class="roof"></div>
+    <div class="window left"></div>
+    <div class="window right"></div>
+    <div class="door"></div>
+  </div>
+
+  <div id="status">บ้านหลังนี้มีบางอย่างซ่อนอยู่...</div>
+  <div id="timer">5</div>
+
+  <div id="menu">
+    <h1>HAUNTED HOUSE</h1>
+    <button onclick="startGame()">PLAY</button>
+  </div>
+
+  <div id="controls">
+    <button onclick="action('มองหน้าต่าง')">มองหน้าต่าง</button>
+    <button onclick="action('ส่องไฟ')">ส่องไฟ</button>
+    <button onclick="openDoor()">เปิดประตู</button>
+    <button onclick="listen()">ฟังเสียง</button>
+  </div>
+
+  <div id="jumpscare">
+    <div class="face">
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+      <div class="mouth"></div>
+    </div>
+  </div>
+
+  <div id="gameover">
+    <h1>GAME OVER</h1>
+    <button onclick="location.reload()">เล่นอีกครั้ง</button>
+  </div>
+
+</div>
+
+<audio id="scare" src="./scare.mp3" preload="auto"></audio>
+<audio id="doorSound" src="./เปิดทำไม.mp3" preload="auto"></audio>
+<audio id="listenSound" src="./ยูโฟนเรงเงง.mp3" preload="auto"></audio>
+
+<script>
+const scare = document.getElementById("scare");
+const doorSound = document.getElementById("doorSound");
+const listenSound = document.getElementById("listenSound");
+
+let countdownStarted = false;
+let gameEnded = false;
+let count = 5;
+let countdownInterval;
+
+function playAudio(audio) {
+  audio.pause();
+  audio.currentTime = 0;
+  audio.volume = 1;
+  return audio.play();
+}
+
+function startGame() {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("controls").style.display = "block";
+  document.getElementById("status").textContent =
+    "เลือกสิ่งที่ต้องการทำ...";
+}
+
+function beginCountdown() {
+  if (countdownStarted || gameEnded) return;
+
+  countdownStarted = true;
+  count = 5;
+
+  const timer = document.getElementById("timer");
+  timer.style.display = "block";
+  timer.textContent = count;
+
+  countdownInterval = setInterval(() => {
+    count--;
+    timer.textContent = count;
+
+    if (count <= 0) {
+      clearInterval(countdownInterval);
+      finishGame();
+    }
+  }, 1000);
+}
+
+function action(message) {
+  if (gameEnded || countdownStarted) return;
+
+  document.getElementById("status").textContent = message;
+  beginCountdown();
+}
+
+function listen() {
+  if (gameEnded || countdownStarted) return;
+
+  document.getElementById("status").textContent =
+    "คุณได้ยินเสียงบางอย่าง...";
+
+  playAudio(listenSound).catch(error => {
+    console.log("เล่นเสียงฟังเสียงไม่ได้:", error);
+  });
+}
+
+async function openDoor() {
+  if (gameEnded || countdownStarted) return;
+
+  countdownStarted = true;
+
+  document.getElementById("status").textContent =
+    "คุณเปิดประตูออก...";
+
+  try {
+    await playAudio(doorSound);
+
+    await new Promise(resolve => {
+      doorSound.onended = resolve;
+    });
+
+  } catch (error) {
+    console.log("เล่นเสียงเปิดประตูไม่ได้:", error);
+  }
+
+  if (!gameEnded) {
+    finishGame();
+  }
+}
+
+function finishGame() {
+  if (gameEnded) return;
+
+  gameEnded = true;
+  clearInterval(countdownInterval);
+
+  document.getElementById("timer").style.display = "none";
+  document.getElementById("controls").style.display = "none";
+  document.getElementById("status").style.display = "none";
+  document.getElementById("jumpscare").style.display = "flex";
+
+  playAudio(scare).catch(error => {
+    console.log("เล่นเสียง scare ไม่ได้:", error);
+  });
+
+  setTimeout(() => {
+    scare.pause();
+    scare.currentTime = 0;
+
+    document.getElementById("jumpscare").style.display = "none";
+    document.getElementById("gameover").style.display = "flex";
+  }, 5000);
+}
+</script>
+
+</body>
+</html>
+
